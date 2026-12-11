@@ -1,0 +1,17 @@
+{
+  "name": "PhishGuard AI — Threat Detector",
+  "short_name": "PhishGuard AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#0a0f1d",
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

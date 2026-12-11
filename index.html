@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard AI — Enterprise Threat Intelligence & SOC</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="backdrop hidden"></div>
+
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <span>PG</span>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">PhishGuard <span class="badge-pro">AI</span></div>
+          <div class="brand-sub">SOC Command v3.2</div>
+        </div>
+        <button id="collapse-btn" class="collapse-btn" title="Collapse Sidebar">«</button>
+      </div>
+
+      <button id="cmd-trigger" class="cmd-search-btn" type="button">
+        <span>🔍 Quick Jump / Presets...</span>
+        <kbd>⌘K</kbd>
+      </button>
+
+      <nav class="nav-menu">
+        <div class="nav-label">COMMAND CENTER</div>
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📡</span>
+          <span class="nav-text">SOC Overview</span>
+        </button>
+
+        <div class="nav-label">THREAT SCANNERS</div>
+        <button class="nav-item" data-view="scanner" data-mode="url">
+          <span class="nav-icon">🌐</span>
+          <span class="nav-text">Deep URL Inspector</span>
+        </button>
+        <button class="nav-item" data-view="scanner" data-mode="message">
+          <span class="nav-icon">📨</span>
+          <span class="nav-text">NLP SMS & Email</span>
+        </button>
+        <button class="nav-item" data-view="scanner" data-mode="header">
+          <span class="nav-icon">🛡️</span>
+          <span class="nav-text">Header & SPF Forensics</span>
+        </button>
+
+        <div class="nav-label">OPERATIONS & TRAINING</div>
+        <button class="nav-item" data-view="history">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">Audit Telemetry</span>
+          <span class="nav-badge" id="nav-history-count">0</span>
+        </button>
+        <button class="nav-item" data-view="simulator">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-text">Phishing Simulator</span>
+        </button>
+        <button class="nav-item" data-view="matrix">
+          <span class="nav-icon">🧬</span>
+          <span class="nav-text">Engine Architecture</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span class="nav-text">Gemini Neural API Ready</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="icon-btn" aria-label="Open Menu">☰</button>
+          <div>
+            <div class="breadcrumb" id="breadcrumb">PHISHGUARD / SOC OVERVIEW</div>
+            <h1 id="view-title">Security Operations Overview</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="live-ticker" title="Active Detection Layers">
+            <span class="ticker-dot"></span>
+            <span>25+ Heuristics + Gemini AI</span>
+          </div>
+          <button type="button" class="btn-primary btn-sm" id="quick-scan-cta">+ New Scan</button>
+        </div>
+      </header>
+
+      <!-- VIEW 0: COMMAND CENTER OVERVIEW -->
+      <section id="view-dashboard" class="view-section">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">TOTAL ARTIFACTS SCANNED</span>
+              <span class="kpi-icon">🔍</span>
+            </div>
+            <div class="kpi-value" id="kpi-total">0</div>
+            <div class="kpi-foot">Real-time session telemetry</div>
+          </div>
+
+          <div class="kpi-card danger">
+            <div class="kpi-top">
+              <span class="kpi-label">THREATS INTERCEPTED</span>
+              <span class="kpi-icon">🚨</span>
+            </div>
+            <div class="kpi-value" id="kpi-threats">0</div>
+            <div class="kpi-foot">Phishing & suspicious lures</div>
+          </div>
+
+          <div class="kpi-card warn">
+            <div class="kpi-top">
+              <span class="kpi-label">AVG RISK INDEX</span>
+              <span class="kpi-icon">📈</span>
+            </div>
+            <div class="kpi-value" id="kpi-avg-risk">0<small>/100</small></div>
+            <div class="kpi-foot">Weighted heuristic + AI score</div>
+          </div>
+
+          <div class="kpi-card safe">
+            <div class="kpi-top">
+              <span class="kpi-label">AVG SCAN LATENCY</span>
+              <span class="kpi-icon">⚡</span>
+            </div>
+            <div class="kpi-value" id="kpi-latency">—</div>
+            <div class="kpi-foot">Edge serverless inference</div>
+          </div>
+        </div>
+
+        <div class="dash-split">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">LAUNCH DETECTION MODULE</span>
+              <span class="hint-text">Select a vector to inspect</span>
+            </div>
+            <div class="module-cards">
+              <button type="button" class="mod-card" data-launch="url">
+                <div class="mod-head">
+                  <span class="mod-emoji">🌐</span>
+                  <span class="mod-tag">LEXICAL + BRAND</span>
+                </div>
+                <h3>Deep URL Inspector</h3>
+                <p>Detects homoglyphs, IP hosts, open redirects, entropy anomalies & VirusTotal reputation.</p>
+              </button>
+
+              <button type="button" class="mod-card" data-launch="message">
+                <div class="mod-head">
+                  <span class="mod-emoji">📨</span>
+                  <span class="mod-tag">NLP + HIGHLIGHTER</span>
+                </div>
+                <h3>SMS, WhatsApp & Email Analyzer</h3>
+                <p>Exposes urgency manipulation, UPI/KYC/task/courier lures, and highlights malicious phrases inline.</p>
+              </button>
+
+              <button type="button" class="mod-card" data-launch="header">
+                <div class="mod-head">
+                  <span class="mod-emoji">🛡️</span>
+                  <span class="mod-tag">SMTP FORENSICS</span>
+                </div>
+                <h3>Header & SPF Inspector</h3>
+                <p>Audits SPF, DKIM, DMARC alignment and Return-Path / Reply-To sender spoofing.</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">THREAT VERDICT DISTRIBUTION</span>
+            </div>
+            <div class="dist-bar-wrap">
+              <div class="dist-bar">
+                <div id="bar-safe" class="dist-seg safe" style="width: 100%"></div>
+                <div id="bar-suspicious" class="dist-seg warn" style="width: 0%"></div>
+                <div id="bar-phishing" class="dist-seg danger" style="width: 0%"></div>
+              </div>
+              <div class="dist-legend">
+                <span><i class="dot safe"></i> Safe: <strong id="cnt-safe">0</strong></span>
+                <span><i class="dot warn"></i> Suspicious: <strong id="cnt-susp">0</strong></span>
+                <span><i class="dot danger"></i> Phishing: <strong id="cnt-phish">0</strong></span>
+              </div>
+            </div>
+
+            <div class="panel-header" style="margin-top: 20px;">
+              <span class="panel-title">RECENT TELEMETRY FEED</span>
+              <button type="button" class="chip-btn" id="dash-view-all">View All →</button>
+            </div>
+            <div id="dash-recent-feed" class="recent-feed">
+              <p class="muted-empty">No scans yet. Click a module or <strong>+ New Scan</strong> to test an artifact.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: INTERACTIVE THREAT SCANNER -->
+      <section id="view-scanner" class="view-section hidden">
+        <div class="mode-switcher">
+          <button type="button" class="mode-pill active" data-switch-mode="url">🌐 URL Scanner</button>
+          <button type="button" class="mode-pill" data-switch-mode="message">📨 Email / SMS / WhatsApp</button>
+          <button type="button" class="mode-pill" data-switch-mode="header">🛡️ Email Headers</button>
+        </div>
+
+        <!-- Indian WhatsApp & SMS Scam Presets -->
+        <div class="chip-group" style="margin-bottom: 12px;">
+          <span class="hint-text" style="align-self:center; font-weight:700;">🇮🇳 SCAM PRESETS:</span>
+          <button type="button" class="chip-btn danger-chip" data-in-preset="upi">💸 UPI Refund Trap</button>
+          <button type="button" class="chip-btn danger-chip" data-in-preset="kyc">🏦 Bank PAN/KYC</button>
+          <button type="button" class="chip-btn danger-chip" data-in-preset="courier">📦 India Post Fee</button>
+          <button type="button" class="chip-btn danger-chip" data-in-preset="job">💼 Part-Time Task Job</button>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title" id="input-label">TARGET URL / ENDPOINT</span>
+              <div class="chip-group">
+                <button type="button" class="chip-btn danger-chip" id="sample-phish-btn">⚠️ Load Phishing Sample</button>
+                <button type="button" class="chip-btn safe-chip" id="sample-safe-btn">✅ Load Safe Sample</button>
+                <button type="button" class="chip-btn" id="clear-btn">Clear</button>
+              </div>
+            </div>
+
+            <div class="editor-wrapper">
+              <div id="scan-beam" class="scan-beam hidden"></div>
+              <textarea
+                id="target-input"
+                rows="5"
+                spellcheck="false"
+                placeholder="https://account-verification-alert.com/auth/login"
+              ></textarea>
+            </div>
+
+            <div class="panel-footer">
+              <span class="hint-text" id="char-counter">0 characters • Hybrid Heuristic + Gemini Pipeline</span>
+              <button id="scan-btn" type="button" class="btn-primary">
+                <span>⚡ Execute Threat Scan</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="result-empty" class="panel empty-panel">
+            <div class="radar-circle"></div>
+            <h3>Ready for Deep Inspection</h3>
+            <p>Paste a suspicious URL, WhatsApp/SMS lure, or raw SMTP header—or tap one of the <strong>🇮🇳 Scam Presets</strong> above to run a live demo.</p>
+          </div>
+
+          <div id="result-panel" class="panel result-panel hidden">
+            <div class="result-tabs">
+              <button type="button" class="res-tab active" data-rtab="overview">📊 Threat Overview</button>
+              <button type="button" class="res-tab" data-rtab="explain">🧠 Explainable Risk Weights</button>
+              <button type="button" class="res-tab" data-rtab="json">{ } SOC JSON Report</button>
+            </div>
+
+            <div id="rtab-overview" class="rtab-pane">
+              <div class="result-top">
+                <div class="gauge-box">
+                  <svg class="gauge-svg" viewBox="0 0 120 120">
+                    <circle class="gauge-bg" cx="60" cy="60" r="50" />
+                    <circle id="gauge-fill" class="gauge-fill" cx="60" cy="60" r="50" />
+                  </svg>
+                  <div class="gauge-center">
+                    <span id="risk-score-num">0</span>
+                    <small>RISK</small>
+                  </div>
+                </div>
+
+                <div class="verdict-info">
+                  <div class="verdict-row">
+                    <span id="verdict-badge" class="verdict-pill SAFE">SAFE</span>
+                    <span id="scan-latency" class="latency-tag">0.40s</span>
+                  </div>
+                  <p id="ai-summary" class="summary-text"></p>
+                  <div class="report-actions">
+                    <button type="button" id="copy-report-btn" class="btn-outline">📋 Copy Report</button>
+                    <button type="button" id="download-single-btn" class="btn-outline">⬇️ Download JSON</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pillars-grid">
+                <div class="pillar-card">
+                  <span class="pillar-label">LEXICAL / STRUCTURE</span>
+                  <strong id="pillar-lexical">Clean</strong>
+                </div>
+                <div class="pillar-card">
+                  <span class="pillar-label">SOCIAL ENGINEERING</span>
+                  <strong id="pillar-social">None</strong>
+                </div>
+                <div class="pillar-card">
+                  <span class="pillar-label">REPUTATION / AUTH</span>
+                  <strong id="pillar-auth">Verified</strong>
+                </div>
+                <div class="pillar-card">
+                  <span class="pillar-label">PROTOCOL ACTION</span>
+                  <strong id="pillar-action">ALLOW</strong>
+                </div>
+              </div>
+
+              <div id="highlight-box" class="hidden"></div>
+
+              <div class="ioc-box" style="margin-top: 14px;">
+                <h4>🚩 DETECTED INDICATORS OF COMPROMISE (IOCs)</h4>
+                <ul id="signals-list" class="ioc-list"></ul>
+              </div>
+
+              <div class="remediation-box">
+                <strong>🛡️ RECOMMENDED REMEDIATION:</strong>
+                <span id="recommendation"></span>
+              </div>
+            </div>
+
+            <div id="rtab-explain" class="rtab-pane hidden">
+              <p class="hint-text" style="margin-bottom: 12px;">
+                Breakdown of how deterministic heuristic rules (45% weight) and Gemini neural analysis (55% weight) contributed to the final risk index:
+              </p>
+              <div id="weight-bars" class="weight-bars"></div>
+            </div>
+
+            <div id="rtab-json" class="rtab-pane hidden">
+              <pre id="json-viewer" class="json-viewer"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: AUDIT TELEMETRY -->
+      <section id="view-history" class="view-section hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">SESSION AUDIT LOG & EXPORT</span>
+            <div class="chip-group">
+              <button type="button" class="chip-btn" id="download-json-btn">⬇️ Export All JSON</button>
+              <button type="button" class="chip-btn" id="clear-history-btn">Purge Logs</button>
+            </div>
+          </div>
+          <div id="history-container" class="history-list">
+            <p class="muted-empty">No scans recorded in this session yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: INTERACTIVE PHISHING SIMULATOR -->
+      <section id="view-simulator" class="view-section hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">INTERACTIVE PHISHING AWARENESS SIMULATOR</span>
+            <div class="sim-score-pill">
+              Score: <strong id="sim-score">0</strong> / <span id="sim-total">0</span> • Streak: <strong id="sim-streak">0</strong>🔥
+            </div>
+          </div>
+
+          <div class="sim-card">
+            <div class="sim-meta" id="sim-channel">CHANNEL: SMS / MOBILE</div>
+            <p id="sim-prompt" class="sim-prompt-text"></p>
+          </div>
+
+          <div class="chip-group" style="margin-top: 14px;">
+            <button type="button" class="btn-primary sim-answer" data-guess="phish">🚩 Phishing Attack</button>
+            <button type="button" class="btn-outline sim-answer" data-guess="safe">✅ Legitimate Message</button>
+            <button type="button" class="chip-btn" id="sim-next-btn" style="margin-left: auto;">Next Scenario →</button>
+          </div>
+
+          <div id="sim-feedback" class="remediation-box hidden" style="margin-top: 14px;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ENGINE ARCHITECTURE -->
+      <section id="view-matrix" class="view-section hidden">
+        <div class="specs-grid">
+          <div class="panel">
+            <h3>1. 25+ Deterministic Heuristics</h3>
+            <p>Instant client-side lexical & entropy inspection catches IPv4 URLs, homoglyph/leet brand spoofing, punycode (`xn--`), nested subdomains, open redirects, Indian smishing/UPI/KYC lures, and SPF/DKIM/DMARC failures in &lt;5ms.</p>
+          </div>
+          <div class="panel">
+            <h3>2. Gemini Neural Semantic Engine</h3>
+            <p>Evaluates psychological pretexting, urgency manipulation, and zero-day social engineering lures while extracting exact manipulative phrases for inline highlighting.</p>
+          </div>
+          <div class="panel">
+            <h3>3. Threat Intel & Explainable Scoring</h3>
+            <p>Combines weighted heuristic scores, optional VirusTotal v3 domain reputation, and AI risk attribution into an auditable 0–100 index with downloadable SOC JSON reports.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="cmd-modal" class="cmd-modal hidden">
+    <div class="cmd-box">
+      <div class="cmd-head">
+        <span>⚡ Quick Actions & Demo Presets</span>
+        <button type="button" id="cmd-close" class="chip-btn">ESC</button>
+      </div>
+      <div class="cmd-list">
+        <button type="button" class="cmd-item" data-cmd="demo-url">🚨 Demo: Scan PayPal Homoglyph Phishing URL</button>
+        <button type="button" class="cmd-item" data-cmd="demo-upi">💸 Demo: Scan UPI Refund Trap SMS</button>
+        <button type="button" class="cmd-item" data-cmd="demo-kyc">🏦 Demo: Scan Bank PAN/KYC Threat</button>
+        <button type="button" class="cmd-item" data-cmd="demo-courier">📦 Demo: Scan India Post Redelivery Scam</button>
+        <button type="button" class="cmd-item" data-cmd="demo-job">💼 Demo: Scan Part-Time Task Job Lure</button>
+        <button type="button" class="cmd-item" data-cmd="demo-header">🛡️ Demo: Scan Spoofed SPF/DKIM Email Header</button>
+        <button type="button" class="cmd-item" data-cmd="goto-sim">🎯 Launch Interactive Phishing Simulator</button>
+        <button type="button" class="cmd-item" data-cmd="goto-dash">📡 Return to SOC Command Overview</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
