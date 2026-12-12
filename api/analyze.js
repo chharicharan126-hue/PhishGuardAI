@@ -3,100 +3,65 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const geminiKey = process.env.GEMINI_API_KEY;
-  if (!geminiKey) {
-    return res.status(500).json({ error: "Missing GEMINI_API_KEY in environment variables." });
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ error: "GEMINI_API_KEY is not configured in Vercel Environment Variables." });
   }
-
-  const { mode, content, heuristicResult } = req.body;
-  let vtSummary = null;
-
-  const vtKey = process.env.VT_API_KEY;
-  if (vtKey && mode === "url") {
-    try {
-      const normalized = /^https?:\/\//i.test(content.trim()) ? content.trim() : `http://${content.trim()}`;
-      const urlObj = new URL(normalized);
-      const host = urlObj.hostname;
-      if (host && !/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
-        const vtRes = await fetch(`https://www.virustotal.com/api/v3/domains/${encodeURIComponent(host)}`, {
-          headers: { "x-apikey": vtKey }
-        });
-        if (vtRes.ok) {
-          const vtJson = await vtRes.json();
-          const stats = vtJson?.data?.attributes?.last_analysis_stats;
-          if (stats) {
-            vtSummary = {
-              domain: host,
-              malicious: stats.malicious || 0,
-              suspicious: stats.suspicious || 0,
-              harmless: stats.harmless || 0
-            };
-          }
-        }
-      }
-    } catch {
-      vtSummary = null;
-    }
-  }
-
-  const prompt = `You are PhishGuard AI, an expert cybersecurity and social-engineering analyst.
-Analyze this ${mode} artifact.
-
-Client heuristic pre-analysis:
-${JSON.stringify(heuristicResult)}
-
-VirusTotal domain reputation (if queried):
-${JSON.stringify(vtSummary)}
-
-Target content:
-"""
-${content}
-"""
-
-Return ONLY valid JSON (no markdown fences) with this exact schema:
-{
-  "verdict": "SAFE" | "SUSPICIOUS" | "PHISHING",
-  "aiRiskScore": <integer 0 to 100>,
-  "summary": "<clear 2-sentence explanation of findings and attacker intent>",
-  "signals": ["<specific indicator 1>", "<specific indicator 2>"],
-  "suspiciousPhrases": ["<exact short substring from the target content that looks manipulative or suspicious, up to 5>"],
-  "pillars": {
-    "lexical": "<short status>",
-    "social": "<short status>",
-    "auth": "<short status>",
-    "action": "ALLOW" | "MANUAL REVIEW" | "BLOCK & QUARANTINE"
-  },
-  "recommendation": "<concise actionable remediation step>"
-}`;
 
   try {
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent",
+    const { mode = "url", content = "" } = req.body || {};
+    if (!content.trim()) {
+      return res.status(400).json({ error: "No URL, message, or header provided." });
+    }
+
+    const prompt = `You are a cybersecurity SOC analyst in PhishGuard AI. Analyze the following ${mode} submission for phishing, scam, brand impersonation, UPI/KYC/courier fraud, or header spoofing.
+
+Return ONLY valid JSON with this exact structure (no markdown fences):
+{
+  "riskScore": <integer 0 to 100>,
+  "verdict": "<Safe | Suspicious | Phishing>",
+  "category": "<short category e.g. UPI Refund Scam, Brand Spoofing, Legitimate Domain>",
+  "analysis": "<2-3 clear sentences explaining why this is safe or malicious>",
+  "indicators": ["<specific signal 1>", "<specific signal 2>", "<specific signal 3>"],
+  "recommendation": "<1 clear actionable safety step>"
+}
+
+Submission (${mode}):
+${content}`;
+
+    const geminiRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": geminiKey
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.2
+            temperature: 0.2,
+            responseMimeType: "application/json"
           }
         })
       }
     );
 
-    const data = await response.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-      return res.status(502).json({ error: "Empty response from Gemini API", details: data });
+    const raw = await geminiRes.json();
+    if (!geminiRes.ok) {
+      const msg = raw?.error?.message || "Gemini API request failed";
+      return res.status(502).json({ error: msg });
     }
 
-    const parsed = JSON.parse(rawText);
-    return res.status(200).json({ ...parsed, vtSummary });
-  } catch (err) {
-    return res.status(500).json({ error: err.message });
+    const text = raw?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const parsed = JSON.parse(text);
+
+    return res.status(200).json({
+      riskScore: parsed.riskScore ?? 50,
+      verdict: parsed.verdict || "Suspicious",
+      category: parsed.category || "AI Threat Analysis",
+      analysis: parsed.analysis || "Analysis completed.",
+      indicators: Array.isArray(parsed.indicators) ? parsed.indicators : [],
+      recommendation: parsed.recommendation || "Exercise caution before interacting with this content."
+    });
+  } catch (error) {
+    return res.status(500).json({ error: error.message || "Internal server error during analysis" });
   }
-      }
+}
