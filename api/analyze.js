@@ -14,14 +14,27 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "No URL, message, or header provided." });
     }
 
-    const prompt = `You are a cybersecurity SOC analyst in PhishGuard AI. Analyze the following ${mode} submission for phishing, scam, brand impersonation, UPI/KYC/courier fraud, or header spoofing.
+    const prompt = `You are a cybersecurity SOC analyst in PhishGuard AI. Analyze the following ${mode} submission and assign an accurate, well-calibrated threat risk score.
+
+Follow these strict scoring calibration rules:
+- SAFE (riskScore 0 to 25, verdict "Safe"):
+  * Official verified domains (e.g., onlinesbi.sbi, google.com, hdfcbank.com) with HTTPS and no spoofed subdomains.
+  * Legitimate transactional bank/UPI SMS alerts that contain NO clickable links, NO requests for UPI PIN/OTP/KYC updates, and only give an official toll-free helpline (e.g., 1800111109).
+  * Email headers where SPF=pass, DKIM=pass, DMARC=pass, and From matches Return-Path/Reply-To.
+- SUSPICIOUS (riskScore 40 to 69, verdict "Suspicious"):
+  * Shortened URLs (bit.ly, tinyurl.com) or unfamiliar domains where the final destination is masked or ambiguous without explicit credential theft yet.
+  * Messages with generic delivery/reward links using URL shorteners without explicit bank/KYC impersonation.
+  * Email headers with SPF=softfail or dkim=none/dmarc=none, or third-party relay Return-Path, without direct brand spoofing.
+- PHISHING (riskScore 75 to 100, verdict "Phishing"):
+  * Lookalike/spoofed domains (.xyz, .top, IP hosts) impersonating banks, UPI apps, or postal services, or asking for PAN/KYC/UPI PIN/login credentials.
+  * Email headers where SPF=fail, DKIM=fail, DMARC=fail alongside a spoofed bank/brand From address.
 
 Return ONLY valid JSON with this exact structure (no markdown fences):
 {
   "riskScore": <integer 0 to 100>,
   "verdict": "<Safe | Suspicious | Phishing>",
-  "category": "<short category e.g. UPI Refund Scam, Brand Spoofing, Legitimate Domain>",
-  "analysis": "<2-3 clear sentences explaining why this is safe or malicious>",
+  "category": "<short category e.g. Legitimate Banking Alert, Masked Short URL, Brand Spoofing & KYC Fraud>",
+  "analysis": "<2-3 clear sentences explaining why this score and verdict apply>",
   "indicators": ["<specific signal 1>", "<specific signal 2>", "<specific signal 3>"],
   "recommendation": "<1 clear actionable safety step>"
 }
@@ -37,7 +50,7 @@ ${content}`;
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
-            temperature: 0.2,
+            temperature: 0.1,
             responseMimeType: "application/json"
           }
         })
