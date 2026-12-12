@@ -3,7 +3,7 @@ const MODULES = {
     tag: "LEXICAL + BRAND",
     title: "Deep URL Inspector",
     label: "Enter URL to Analyze",
-    placeholder: "https://sbi-kyc-update-alert.xyz/login"
+    placeholder: "https://sbi-yono-kyc-update-alert.xyz/login/verify-pan"
   },
   message: {
     tag: "NLP + HIGHLIGHTER",
@@ -76,6 +76,10 @@ function openScanner(mode) {
   document.getElementById("scanInput").placeholder = cfg.placeholder;
   document.getElementById("breadcrumbSection").textContent = cfg.tag;
   document.getElementById("pageTitle").textContent = cfg.title;
+
+  // Clear previous input and hide old result card when switching modules
+  document.getElementById("scanInput").value = "";
+  document.getElementById("resultPanel").classList.add("hidden");
 
   viewOverview.classList.remove("active");
   viewScanner.classList.add("active");
@@ -182,4 +186,3 @@ document.getElementById("scanForm").addEventListener("submit", async (e) => {
     btn.textContent = "🔍 Run Gemini AI Threat Scan";
   }
 });
-      
