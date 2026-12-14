@@ -1,195 +1,270 @@
-/* ==========================================================================
-   PhishGuard AI — Creative "Cyber-Atelier & Neo-Telemetry" Theme
-   ========================================================================== */
-
-:root[data-theme="atelier"],
-body[data-theme="atelier"] {
-  --bg-canvas: #0b0f17;
-  --bg-surface: rgba(18, 25, 38, 0.78);
-  --bg-surface-elevated: rgba(26, 36, 54, 0.92);
-  --bg-glass: rgba(255, 255, 255, 0.04);
-
-  --text-primary: #f4f7fb;
-  --text-secondary: #9fb0c7;
-  --text-muted: #687890;
-
-  --accent-cyan: #22d3ee;      /* Safe / Active Telemetry */
-  --accent-amber: #fbbf24;     /* Suspicious / Warning */
-  --accent-coral: #fb7185;     /* Phishing / High Risk */
-  --accent-violet: #a78bfa;    /* AI Engine / Presets */
-
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --border-glow: rgba(34, 211, 238, 0.35);
-
-  --radius-card: 20px;
-  --radius-pill: 999px;
-  --shadow-card:
-    0 18px 40px -18px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+:root {
+  --bg: #070b14;
+  --card: #10182b;
+  --card-2: #17223b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --cyan: #22d3ee;
+  --violet: #a78bfa;
+  --amber: #fbbf24;
+  --rose: #fb7185;
+  --emerald: #34d399;
+  --border: rgba(148, 163, 184, 0.18);
 }
 
-/* Ambient aurora mesh + fine dot-matrix canvas */
-body[data-theme="atelier"] {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  background-image:
-    radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.14), transparent 36%),
-    radial-gradient(circle at 88% 18%, rgba(167, 139, 250, 0.14), transparent 40%),
-    radial-gradient(circle at 75% 88%, rgba(251, 113, 133, 0.10), transparent 38%),
-    radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
-  font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+* {
+  box-sizing: border-box;
 }
 
-/* Top bar / brand pill */
-body[data-theme="atelier"] header,
-body[data-theme="atelier"] .topbar,
-body[data-theme="atelier"] .nav-bar {
-  background: var(--bg-surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+body {
+  margin: 0;
+  padding: 14px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 5%, rgba(34, 211, 238, 0.16), transparent 40%),
+    radial-gradient(circle at 85% 15%, rgba(167, 139, 250, 0.15), transparent 42%),
+    var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.45;
+  overflow-x: hidden;
 }
 
-/* Creative navigation pills with live status indicator */
-body[data-theme="atelier"] .nav-item,
-body[data-theme="atelier"] .nav-link,
-body[data-theme="atelier"] aside button,
-body[data-theme="atelier"] nav a {
-  border-radius: 14px;
-  color: var(--text-secondary);
-  border: 1px solid transparent;
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-body[data-theme="atelier"] .nav-item:hover,
-body[data-theme="atelier"] .nav-link:hover,
-body[data-theme="atelier"] aside button:hover,
-body[data-theme="atelier"] nav a:hover {
-  color: var(--text-primary);
-  background: var(--bg-glass);
-  border-color: var(--border-subtle);
-  transform: translateX(3px);
+.topbar {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-body[data-theme="atelier"] .nav-item.active,
-body[data-theme="atelier"] .nav-link.active,
-body[data-theme="atelier"] [aria-current="page"] {
-  color: var(--text-primary);
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(167, 139, 250, 0.14));
-  border-color: var(--border-glow);
-  box-shadow: 0 0 24px -6px rgba(34, 211, 238, 0.35);
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-/* Sculpted cards & detection modules */
-body[data-theme="atelier"] .card,
-body[data-theme="atelier"] .panel,
-body[data-theme="atelier"] .module-card,
-body[data-theme="atelier"] [class*="card"] {
-  position: relative;
-  background: var(--bg-surface);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+.logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  color: #061018;
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
-body[data-theme="atelier"] .card::before,
-body[data-theme="atelier"] .module-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet), var(--accent-coral));
-  opacity: 0.65;
+.brand-name {
+  font-size: 1.05rem;
+  font-weight: 800;
 }
 
-body[data-theme="atelier"] .card:hover,
-body[data-theme="atelier"] .module-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--border-glow);
-  box-shadow:
-    0 22px 46px -18px rgba(0, 0, 0, 0.75),
-    0 0 28px -10px rgba(34, 211, 238, 0.25);
-}
-
-/* Threat verdict pills & meters */
-body[data-theme="atelier"] .badge-safe,
-body[data-theme="atelier"] .verdict-safe {
-  background: rgba(34, 211, 238, 0.14);
-  color: var(--accent-cyan);
-  border: 1px solid rgba(34, 211, 238, 0.35);
-  border-radius: var(--radius-pill);
-}
-
-body[data-theme="atelier"] .badge-suspicious,
-body[data-theme="atelier"] .verdict-suspicious {
-  background: rgba(251, 191, 36, 0.14);
-  color: var(--accent-amber);
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  border-radius: var(--radius-pill);
-}
-
-body[data-theme="atelier"] .badge-phishing,
-body[data-theme="atelier"] .verdict-phishing {
-  background: rgba(251, 113, 133, 0.16);
-  color: var(--accent-coral);
-  border: 1px solid rgba(251, 113, 133, 0.38);
-  border-radius: var(--radius-pill);
-}
-
-/* Primary action buttons */
-body[data-theme="atelier"] button.primary,
-body[data-theme="atelier"] .btn-primary,
-body[data-theme="atelier"] [type="submit"] {
-  background: linear-gradient(135deg, #22d3ee 0%, #818cf8 55%, #c084fc 100%);
-  color: #070b12;
+.brand-sub {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
   font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--emerald);
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+button {
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+button.primary {
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  color: #061018;
   border: none;
-  border-radius: 14px;
-  box-shadow: 0 10px 24px -8px rgba(34, 211, 238, 0.55);
-  transition: transform 0.18s ease, filter 0.18s ease;
+  font-weight: 800;
 }
 
-body[data-theme="atelier"] button.primary:hover,
-body[data-theme="atelier"] .btn-primary:hover,
-body[data-theme="atelier"] [type="submit"]:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-/* Inputs & scam preset chips */
-body[data-theme="atelier"] input,
-body[data-theme="atelier"] textarea,
-body[data-theme="atelier"] select {
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 14px;
+.nav button.active {
+  background: rgba(34, 211, 238, 0.16);
+  border-color: var(--cyan);
+  color: #ffffff;
 }
 
-body[data-theme="atelier"] input:focus,
-body[data-theme="atelier"] textarea:focus,
-body[data-theme="atelier"] select:focus {
-  outline: none;
-  border-color: var(--accent-cyan);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+.eyebrow {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cyan);
 }
 
-body[data-theme="atelier"] .preset-chip,
-body[data-theme="atelier"] .tag {
-  background: var(--bg-glass);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
+h1 {
+  margin: 4px 0 6px;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 800;
 }
 
-body[data-theme="atelier"] .preset-chip:hover {
-  color: var(--accent-violet);
-  border-color: rgba(167, 139, 250, 0.45);
+.lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+h2 {
+  margin: 2px 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.count-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #090e1a;
+  display: flex;
+  overflow: hidden;
+  gap: 2px;
+  padding: 2px;
+}
+
+.bar .safe {
+  width: 29%;
+  background: var(--cyan);
+  border-radius: 999px;
+}
+
+.bar .susp {
+  width: 29%;
+  background: var(--amber);
+  border-radius: 999px;
+}
+
+.bar .phish {
+  width: 42%;
+  background: var(--rose);
+  border-radius: 999px;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.stats strong {
+  color: var(--text);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--violet);
+  background: rgba(167, 139, 250, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+h3 {
+  margin: 0 0 6px;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
 }
