@@ -3,172 +3,349 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PhishGuard AI — Enterprise Threat Intelligence & SOC</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>PhishGuard AI — Neo-Telemetry SOC</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #10182b;
+      --card-2: #17223b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --violet: #a78bfa;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --emerald: #34d399;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 5%, rgba(34, 211, 238, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(167, 139, 250, 0.15), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #061018;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #061018;
+      border: none;
+      font-weight: 800;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav button.active {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    h1 {
+      margin: 4px 0 6px;
+      font-size: 1.75rem;
+      line-height: 1.15;
+      font-weight: 800;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 2px 0 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .count-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #090e1a;
+      display: flex;
+      overflow: hidden;
+      gap: 2px;
+      padding: 2px;
+    }
+
+    .bar .safe { width: 29%; background: var(--cyan); border-radius: 999px; }
+    .bar .susp { width: 29%; background: var(--amber); border-radius: 999px; }
+    .bar .phish { width: 42%; background: var(--rose); border-radius: 999px; }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .stats strong {
+      color: var(--text);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--violet);
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+  </style>
 </head>
 <body>
-  <!-- Mobile Drawer Overlay -->
-  <div id="drawerOverlay" class="drawer-overlay"></div>
-
-  <!-- Navigation Sidebar / Drawer -->
-  <aside id="sidebar" class="sidebar">
-    <div class="sidebar-header">
-      <div class="brand">
-        <span class="brand-icon">🛡️</span>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="logo">PG</div>
         <div>
           <div class="brand-name">PhishGuard AI</div>
-          <div class="brand-sub">THREAT INTEL SOC</div>
+          <div class="brand-sub">PHISHGUARD / SOC OVERVIEW</div>
         </div>
       </div>
-      <button id="closeDrawerBtn" class="icon-btn mobile-only" aria-label="Close Menu">✕</button>
-    </div>
-
-    <nav class="nav-list">
-      <button class="nav-item active" data-view="overview">
-        <span>📊</span> SOC Overview
-      </button>
-      <button class="nav-item" data-view="url">
-        <span>🌐</span> Deep URL Inspector
-      </button>
-      <button class="nav-item" data-view="message">
-        <span>📩</span> SMS, WhatsApp & Email
-      </button>
-      <button class="nav-item" data-view="header">
-        <span>🛡️</span> Header & SPF Inspector
-      </button>
-    </nav>
-
-    <div class="sidebar-footer">
-      <div class="status-pill"><span class="dot"></span> Gemini AI Engine Ready</div>
-    </div>
-  </aside>
-
-  <!-- Main Workspace -->
-  <div class="main-wrap">
-    <!-- Top Header -->
-    <header class="topbar">
-      <button id="openDrawerBtn" class="icon-btn" aria-label="Open Navigation">☰</button>
-      <div class="topbar-title-group">
-        <div class="eyebrow">PHISHGUARD / <span id="breadcrumbSection">SOC OVERVIEW</span></div>
-        <h1 id="pageTitle">Security Operations Overview</h1>
+      <div class="actions">
+        <span class="status">Gemini AI Engine Ready</span>
+        <button type="button" class="primary">+ New Scan</button>
       </div>
-      <button id="newScanBtn" class="btn-primary">+ New Scan</button>
     </header>
 
-    <!-- VIEW 1: SOC OVERVIEW -->
-    <main id="view-overview" class="view active">
-      <section class="panel">
-        <div class="panel-label">LAUNCH DETECTION MODULE</div>
-        <p class="panel-sub">Select a vector to inspect</p>
+    <nav class="nav">
+      <button type="button" class="active">SOC Overview</button>
+      <button type="button">Deep URL Inspector</button>
+      <button type="button">SMS, WhatsApp &amp; Email</button>
+      <button type="button">Header &amp; SPF Inspector</button>
+    </nav>
 
-        <div class="module-grid">
-          <div class="module-card" data-open-module="url">
-            <div class="module-top">
-              <span class="module-icon">🌐</span>
-              <span class="badge">LEXICAL + BRAND</span>
-            </div>
-            <h3>Deep URL Inspector</h3>
-            <p>Detects homoglyphs, IP hosts, open redirects, entropy anomalies &amp; domain reputation.</p>
-          </div>
+    <section>
+      <p class="eyebrow">AUTONOMOUS THREAT TELEMETRY</p>
+      <h1>Security Operations Overview</h1>
+      <p class="lead">
+        Real-time phishing, homoglyph link, and high-risk Indian messaging scam triage built for rapid investigation.
+      </p>
+    </section>
 
-          <div class="module-card" data-open-module="message">
-            <div class="module-top">
-              <span class="module-icon">📩</span>
-              <span class="badge">NLP + HIGHLIGHTER</span>
-            </div>
-            <h3>SMS, WhatsApp &amp; Email Analyzer</h3>
-            <p>Exposes urgency manipulation, UPI/KYC/task/courier lures, and highlights malicious phrases.</p>
-          </div>
-
-          <div class="module-card" data-open-module="header">
-            <div class="module-top">
-              <span class="module-icon">🛡️</span>
-              <span class="badge">SMTP FORENSICS</span>
-            </div>
-            <h3>Header &amp; SPF Inspector</h3>
-            <p>Audits SPF, DKIM, DMARC alignment and Return-Path / Reply-To sender spoofing.</p>
-          </div>
+    <section class="card">
+      <div class="card-top">
+        <div>
+          <span class="eyebrow">LIVE DISTRIBUTION</span>
+          <h2>Threat Verdict Distribution</h2>
         </div>
-      </section>
+        <span class="count-pill">7 SCANS</span>
+      </div>
+      <div class="bar">
+        <div class="safe"></div>
+        <div class="susp"></div>
+        <div class="phish"></div>
+      </div>
+      <div class="stats">
+        <span>Safe: <strong>2</strong></span>
+        <span>Suspicious: <strong>2</strong></span>
+        <span>Phishing: <strong>3</strong></span>
+      </div>
+    </section>
 
-      <!-- Threat Verdict Distribution -->
-      <section class="panel">
-        <div class="panel-label">THREAT VERDICT DISTRIBUTION</div>
-        <div class="dist-bar">
-          <div id="barSafe" class="dist-seg safe" style="width: 100%"></div>
-          <div id="barSuspicious" class="dist-seg suspicious" style="width: 0%"></div>
-          <div id="barPhishing" class="dist-seg phishing" style="width: 0%"></div>
-        </div>
-        <div class="dist-legend">
-          <span><i class="dot safe"></i> Safe: <strong id="countSafe">0</strong></span>
-          <span><i class="dot suspicious"></i> Suspicious: <strong id="countSuspicious">0</strong></span>
-          <span><i class="dot phishing"></i> Phishing: <strong id="countPhishing">0</strong></span>
-        </div>
-      </section>
-    </main>
+    <section>
+      <span class="eyebrow">SCAM PRESETS</span>
+      <div class="presets">
+        <button type="button">UPI Collect Trap</button>
+        <button type="button">Bank KYC Expiry</button>
+        <button type="button">Parcel / Courier Hold</button>
+        <button type="button">Part-Time Task Scam</button>
+      </div>
+    </section>
 
-    <!-- VIEW 2: SCANNER WORKSPACE (URL / MESSAGE / HEADER) -->
-    <main id="view-scanner" class="view">
-      <section class="panel">
-        <div class="scanner-header">
-          <div>
-            <div class="panel-label" id="scannerModuleTag">LEXICAL + BRAND</div>
-            <h2 id="scannerTitle">Deep URL Inspector</h2>
-          </div>
-          <button id="backOverviewBtn" class="btn-ghost">← Overview</button>
-        </div>
-
-        <!-- Quick Presets for Live Demo -->
-        <div class="preset-row" id="presetRow">
-          <button type="button" class="preset-chip" data-preset="upi">🇮🇳 UPI Refund Trap</button>
-          <button type="button" class="preset-chip" data-preset="kyc">🏦 Bank PAN/KYC</button>
-          <button type="button" class="preset-chip" data-preset="courier">📦 India Post Customs</button>
-          <button type="button" class="preset-chip" data-preset="job">💼 Part-Time Task Scam</button>
-        </div>
-
-        <form id="scanForm">
-          <label id="inputLabel" for="scanInput" class="input-label">Target URL to Inspect</label>
-          <textarea id="scanInput" rows="4" placeholder="https://example.com or paste suspicious SMS/Email/Header..." required></textarea>
-          <div class="form-actions">
-            <button type="submit" id="analyzeBtn" class="btn-primary full-btn">🔍 Run Gemini AI Threat Scan</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- AI Analysis & Risk Score Output -->
-      <section id="resultPanel" class="panel result-panel hidden">
-        <div class="result-top">
-          <div class="score-box">
-            <div class="score-ring" id="scoreRing">
-              <span id="riskScoreValue">0</span>
-              <small>/100</small>
-            </div>
-            <div>
-              <div class="panel-label">THREAT RISK SCORE</div>
-              <div id="verdictBadge" class="verdict-badge safe">SAFE</div>
-            </div>
-          </div>
-          <div class="meta-tag" id="threatCategory">Legitimate</div>
-        </div>
-
-        <div class="analysis-block">
-          <h4>🤖 Gemini AI Threat Analysis</h4>
-          <p id="aiSummaryText">No scan executed yet.</p>
-        </div>
-
-        <div class="analysis-block">
-          <h4>🚩 Detected Indicators &amp; Signals</h4>
-          <ul id="indicatorsList" class="indicators-list"></ul>
-        </div>
-
-        <div class="analysis-block recommendation-box">
-          <h4>✅ Recommended Action</h4>
-          <p id="recommendationText"></p>
-        </div>
-      </section>
-    </main>
+    <section>
+      <p class="eyebrow">LAUNCH DETECTION MODULE</p>
+      <h2>Select a vector to inspect</h2>
+      <div class="grid" style="margin-top: 10px;">
+        <article class="card">
+          <span class="tag">LEXICAL + BRAND</span>
+          <h3>Deep URL Inspector</h3>
+          <p>Detects homoglyphs, IP hosts, open redirects, entropy anomalies &amp; domain reputation.</p>
+        </article>
+        <article class="card">
+          <span class="tag">NLP + HIGHLIGHTER</span>
+          <h3>SMS, WhatsApp &amp; Email Analyzer</h3>
+          <p>Exposes urgency manipulation, UPI/KYC/task/courier lures, and highlights malicious phrases.</p>
+        </article>
+        <article class="card">
+          <span class="tag">AUTH FORENSICS</span>
+          <h3>Header &amp; SPF Inspector</h3>
+          <p>Audits SPF, DKIM, DMARC alignment and return-path / reply-to sender spoofing.</p>
+        </article>
+      </div>
+    </section>
   </div>
-
-  <script src="app.js"></script>
 </body>
-</html>
+          </html>
+          
