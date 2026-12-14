@@ -1,4 +1,5 @@
-const MODEL = "gemini-3.5-flash-lite";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const MAX_CONTENT_LENGTH = 20000;
 
 const responseSchema = {
   type: "OBJECT",
@@ -87,7 +88,39 @@ function buildPrompt(mode, content) {
   ].join("\n");
 }
 
+function parseBody(body) {
+  if (!body) return {};
+  if (typeof body === "string") {
+    try {
+      return JSON.parse(body);
+    } catch {
+      return {};
+    }
+  }
+  return body;
+}
+
+function extractErrorDetails(rawText) {
+  try {
+    const parsed = JSON.parse(rawText);
+    return parsed?.error?.message || rawText;
+  } catch {
+    return rawText;
+  }
+}
+
+function stripCodeFences(text) {
+  return text
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+}
+
 export default async function handler(req, res) {
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
+
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed. Use POST." });
   }
@@ -97,16 +130,23 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "Server configuration error: GEMINI_API_KEY is missing." });
   }
 
-  const { mode = "message", content } = req.body || {};
+  const { mode = "message", content } = parseBody(req.body);
   if (!content || typeof content !== "string" || !content.trim()) {
     return res.status(400).json({ error: "Please provide content to analyze." });
+  }
+
+  const trimmedContent = content.trim();
+  if (trimmedContent.length > MAX_CONTENT_LENGTH) {
+    return res.status(400).json({
+      error: `Input exceeds maximum length of ${MAX_CONTENT_LENGTH.toLocaleString()} characters.`
+    });
   }
 
   const normalizedMode = ["url", "message", "header"].includes(String(mode).toLowerCase())
     ? String(mode).toLowerCase()
     : "message";
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   try {
     const geminiResponse = await fetch(endpoint, {
@@ -116,10 +156,11 @@ export default async function handler(req, res) {
         contents: [
           {
             role: "user",
-            parts: [{ text: buildPrompt(normalizedMode, content.trim()) }]
+            parts: [{ text: buildPrompt(normalizedMode, trimmedContent) }]
           }
         ],
         generationConfig: {
+          temperature: 0.1,
           responseMimeType: "application/json",
           responseSchema
         }
@@ -130,7 +171,7 @@ export default async function handler(req, res) {
       const errorText = await geminiResponse.text();
       return res.status(geminiResponse.status).json({
         error: "Gemini API request failed.",
-        details: errorText
+        details: extractErrorDetails(errorText)
       });
     }
 
@@ -144,7 +185,7 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "Empty analysis response from Gemini." });
     }
 
-    const parsed = JSON.parse(rawText);
+    const parsed = JSON.parse(stripCodeFences(rawText));
     const numericScore = Number(parsed.riskScore);
     const riskScore = Number.isFinite(numericScore)
       ? Math.max(0, Math.min(100, Math.round(numericScore)))
@@ -174,4 +215,4 @@ export default async function handler(req, res) {
       details: err?.message || "Unknown error"
     });
   }
-    }
+}

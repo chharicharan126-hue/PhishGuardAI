@@ -1,0 +1,7 @@
+{
+  "name": "phishguard-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Autonomous phishing, URL, messaging scam, and email header forensic analyzer powered by Gemini AI.",
+  "type": "module"
+}
